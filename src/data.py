@@ -4,7 +4,7 @@ from array import array
 from datetime import date, datetime, timedelta, timezone
 import numpy as np
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'data')
 RAW = os.environ.get('HANK_DATA', os.path.join(os.path.expanduser('~'), 'HANK_data'))
 ECB = 'https://data-api.ecb.europa.eu/service/data/'

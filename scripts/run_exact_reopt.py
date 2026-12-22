@@ -1,6 +1,9 @@
 import numpy as np, json, time, sys, os, warnings
 warnings.filterwarnings('ignore')
 from scipy.stats import norm
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'src'))
 from model import *
 from exact import *
 from channels import pe_jacobians_states
@@ -9,7 +12,7 @@ NE = 8000
 DEC = 0.85
 AMPS = [0.05, 0.15, 0.30, 0.60]
 K = 4
-OUT = 'results_exact_reopt.json'
+OUT = ROOT / 'results' / 'results_exact_reopt.json'
 RESUME = '--resume' in sys.argv
 
 t_all = time.time()

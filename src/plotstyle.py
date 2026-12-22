@@ -3,9 +3,12 @@
 # weight, legends sit below the axes so that no curve can cross them, and PDF
 # files carry no creation date, so that a replication reproduces them byte
 # for byte.
+from pathlib import Path
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+
+FIGURES = Path(__file__).resolve().parents[1] / 'figures'
 
 BLU, GRI, ROS, VER = '#1f4e79', '#7f7f7f', '#a63d40', '#2e6e4e'
 
@@ -31,7 +34,8 @@ def legend_below(ax, ncol, handles=None, gap=0.30):
 
 def save(fig, stem):
     # PDF without creation date (deterministic) and PNG for quick viewing
-    fig.savefig('figs/%s.pdf' % stem, bbox_inches='tight',
+    FIGURES.mkdir(exist_ok=True)
+    fig.savefig(FIGURES / (stem + '.pdf'), bbox_inches='tight',
                 metadata={'CreationDate': None, 'ModDate': None})
-    fig.savefig('figs/%s.png' % stem, bbox_inches='tight')
+    fig.savefig(FIGURES / (stem + '.png'), bbox_inches='tight')
     plt.close(fig)

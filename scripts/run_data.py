@@ -1,6 +1,9 @@
 import os, sys
 import numpy as np
 from datetime import timedelta
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'src'))
 from data import *
 
 MODE = 'update' if '--update' in sys.argv else 'fetch' if '--fetch' in sys.argv else None

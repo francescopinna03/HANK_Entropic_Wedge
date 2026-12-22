@@ -1,8 +1,13 @@
-import numpy as np, json, time, warnings
+import numpy as np, json, sys, time, warnings
 warnings.filterwarnings('ignore')
 from scipy.stats import norm
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'src'))
 from model import *
 from exact import *
+
+RESULTS = ROOT / 'results'
 
 NE = 8000
 DEC = 0.85
@@ -19,7 +24,7 @@ w = second_order_weights(masks, st)
 blocks = [(k, z) for k in range(K) for z in range(NZ) if w[k, z] > 1e-12]
 t0 = time.time()
 Jf = frozen_jacobian(masks, st)
-np.save('Jf4.npy', Jf)
+np.save(RESULTS / 'Jf4.npy', Jf)
 print('frozen-policy Jacobian built in %.1fs' % (time.time() - t0))
 
 
@@ -72,5 +77,5 @@ for kind, k in cases:
               % (kind, k + 1, amp, kl_inj, Wq, er['W'], ef['W'], er['W'] / Wq, ef['W'] / er['W'], dep(kl_inj), dep(Wq), dep(ef['W']),
                  (' | mean share quad %.2f exact %.2f' % (row['mean_share_quadratic'], row['mean_share_exact'])) if 'mean_share_exact' in row else '',
                  time.time() - t0), flush=True)
-        json.dump(results, open('results_exact.json', 'w'), indent=1)
+        json.dump(results, open(RESULTS / 'results_exact.json', 'w'), indent=1)
 print('TOTAL %.0fs' % (time.time() - t_all))

@@ -1,9 +1,14 @@
 import numpy as np, json, warnings, time, sys
 warnings.filterwarnings('ignore')
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'src'))
 from model import *
 from entropic import *
 from closure import ge_transition, consumption_jacobians, aggregate_consumption
 from channels import *
+
+RESULTS = ROOT / 'results'
 
 CLOSURE = sys.argv[sys.argv.index('--closure') + 1] if '--closure' in sys.argv else 'aiyagari'
 HANK = CLOSURE == 'hank'
@@ -201,7 +206,7 @@ if HANK:
                 print('    linear approximation error (agg, P, D) | ' + ' | '.join('%s %s' % (p, ' '.join('%.3f' % max(v for s, v in e.items() if s[0] == c) for c in 'aPD')) for p, e in L['approximation'].items()))
     if EXPECT:
         results['naming'] = {str(Kc): naming_design(Kc) for Kc in [1, 2, 4]}
-    json.dump(results, open('results_channels_hank%s%s%s%s%s.json' % (SUFFIX, '_expectations' if EXPECT else '', '_income' if GROUPS == 'income' else '', '_aggregate' if AGGREGATE else '', '_n%d' % NE if '--households' in sys.argv else ''), 'w'), indent=1)
+    json.dump(results, open(RESULTS / ('results_channels_hank%s%s%s%s%s.json' % (SUFFIX, '_expectations' if EXPECT else '', '_income' if GROUPS == 'income' else '', '_aggregate' if AGGREGATE else '', '_n%d' % NE if '--households' in sys.argv else '')), 'w'), indent=1)
     print('TOTAL %.1fs' % (time.time() - t_all))
     sys.exit(0)
 
@@ -264,5 +269,5 @@ for closure in ['pe', 'ge']:
                   % (tag, Kc, len(L['blocks']), L['state_ok'], min(L['state_margin']), L['region_ok'],
                      min(L['region_margin']), ch, time.time() - t0))
 
-json.dump(results, open('results_channels.json', 'w'), indent=1)
+json.dump(results, open(RESULTS / 'results_channels.json', 'w'), indent=1)
 print('TOTAL %.1fs' % (time.time() - t_all))

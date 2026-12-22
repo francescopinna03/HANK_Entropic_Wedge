@@ -1,8 +1,13 @@
 #Full resolution analysis over the nested dictionary family K in {1,2,4,8}.
-import numpy as np, json, warnings, time
+import numpy as np, json, sys, warnings, time
 warnings.filterwarnings('ignore')
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'src'))
 from model import *
 from entropic import *
+
+RESULTS = ROOT / 'results'
 
 NE = 8000 
 SIGMA_R = 0.0025 
@@ -38,7 +43,7 @@ def level(Kc):
 masks4, masses4 = make_regions(ss['mu_end'], 4)
 m4s, qb4s, J4s = level(4)
 assert np.array_equal(masks4, m4s)
-J4_direct = np.load('J4.npy') if __import__('os').path.exists('J4.npy') \
+J4_direct = np.load(RESULTS / 'J4.npy') if (RESULTS / 'J4.npy').exists() \
     else build_jacobian(ss, masks4)
 gap = np.max(np.abs(J4s - J4_direct)) / np.max(np.abs(J4_direct))
 print('nesting identity J4(sum of octile cols) vs direct: rel gap %.2e' % gap)
@@ -171,7 +176,7 @@ results['cap_ne'] = cap_ne
 results['ss'] = dict(C=ss['C'], A=ss['A'],
                      mass_constraint=float(ss['mu'][0, :].sum()))
 results['masses8'] = masses8.tolist()
-json.dump(results, open('results.json', 'w'), indent=1)
-np.save('J8.npy', J8)
-np.save('res4_final.npy', res4_saved)
+json.dump(results, open(RESULTS / 'results.json', 'w'), indent=1)
+np.save(RESULTS / 'J8.npy', J8)
+np.save(RESULTS / 'res4_final.npy', res4_saved)
 print('TOTAL %.1fs' % (time.time() - t_all))

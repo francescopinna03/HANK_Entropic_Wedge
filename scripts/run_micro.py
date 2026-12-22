@@ -1,9 +1,14 @@
 #Resolution analysis with AUGMENTED moments; 24 aggregate dC_t plus 12 distributional dCb_t (bottom-50% by beginning-of-period wealth)
 
-import numpy as np, json, warnings, time, os
+import numpy as np, json, sys, warnings, time, os
 warnings.filterwarnings('ignore')
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'src'))
 from model import *
 from entropic import *
+
+RESULTS = ROOT / 'results'
 
 NE = 8000
 SIGMA_R = 0.0025
@@ -30,7 +35,7 @@ qb8 = qbar(ss['mu_end'], masks8)
 t0 = time.time()
 J8m = build_jacobian(ss, masks8, extra_mask=em, Hb=HB)   # (H+HB, T*9)
 print('augmented J8 built in %.1fs, shape %s' % (time.time() - t0, J8m.shape))
-np.save('J8m.npy', J8m)
+np.save(RESULTS / 'J8m.npy', J8m)
 Hm = H + HB
 
 def level(Kc):
@@ -124,13 +129,13 @@ for Kc in [1, 2, 4, 8]:
              L['ok_pw'], max(L['p_true']), min(L['fits']), max(L['fits']),
              time.time() - t0))
     if Kc == 4:
-        np.save('res4m.npy', resK)
+        np.save(RESULTS / 'res4m.npy', resK)
     if Kc == 8:
-        np.save('res8m.npy', resK)
+        np.save(RESULTS / 'res8m.npy', resK)
 
 results['levels'] = {str(k): v for k, v in levels.items()}
 
-agg = json.load(open('results.json'))
+agg = json.load(open(RESULTS / 'results.json'))
 print('\n--- resolution verdict (utilization attribution), per level ---')
 print('%-4s %-22s %-22s' % ('K', 'agg-only moments', 'augmented (+bottom50)'))
 cmp_table = {}
@@ -145,5 +150,5 @@ for Kc in [1, 2, 4, 8]:
                               micro_ptrue=max(m['p_true']))
 results['comparison'] = cmp_table
 
-json.dump(results, open('results_micro.json', 'w'), indent=1)
+json.dump(results, open(RESULTS / 'results_micro.json', 'w'), indent=1)
 print('TOTAL %.1fs' % (time.time() - t_all))

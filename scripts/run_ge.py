@@ -1,8 +1,13 @@
 import numpy as np, json, warnings, time, sys
 warnings.filterwarnings('ignore')
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'src'))
 from model import *
 from entropic import *
 from closure import *
+
+RESULTS = ROOT / 'results'
 
 CLOSURE = sys.argv[sys.argv.index('--closure') + 1] if '--closure' in sys.argv else 'aiyagari'
 HANK = CLOSURE == 'hank'
@@ -16,7 +21,7 @@ DB_INJ = 0.005 * 0.8 ** np.arange(T)
 EPS_INJ = -0.0025 * 0.8 ** np.arange(T)
 AGG_INJ = EPS_INJ if HANK else DB_INJ
 SUFFIX = '' if CALIBRATION == 'lab' else '_' + CALIBRATION
-OUT = ('results_hank' if HANK else 'results_ge') + SUFFIX + '.json'
+OUT = RESULTS / (('results_hank' if HANK else 'results_ge') + SUFFIX + '.json')
 
 t_all = time.time()
 ss = steady_state()
@@ -33,14 +38,14 @@ t0 = time.time()
 if HANK:
     Jy8, JC8, y0, C0 = consumption_jacobians(ss, masks8, extra_mask=em, Hb=HB)
     print('PE Jacobians at K=8 built in %.1fs' % (time.time() - t0))
-    np.save('Jy8_hank%s.npy' % SUFFIX, np.hstack([Jy8['r'], Jy8['b'], Jy8['x'], Jy8['d']]))
-    np.save('JC8_hank%s.npy' % SUFFIX, np.hstack([JC8['r'], JC8['b'], JC8['x'], JC8['d']]))
+    np.save(RESULTS / ('Jy8_hank%s.npy' % SUFFIX), np.hstack([Jy8['r'], Jy8['b'], Jy8['x'], Jy8['d']]))
+    np.save(RESULTS / ('JC8_hank%s.npy' % SUFFIX), np.hstack([JC8['r'], JC8['b'], JC8['x'], JC8['d']]))
     results['pe_baseline_gap'] = dict(y=float(np.abs(y0).max()), C=float(np.abs(C0 - ss['C']).max()))
 else:
     Jy8, JA8, y0, A0 = pe_jacobians(ss, masks8, extra_mask=em, Hb=HB)
     print('PE Jacobians at K=8 built in %.1fs' % (time.time() - t0))
-    np.save('Jy8_ge%s.npy' % SUFFIX, np.hstack([Jy8['r'], Jy8['b'], Jy8['d']]))
-    np.save('JA8_ge%s.npy' % SUFFIX, np.hstack([JA8['r'], JA8['b'], JA8['d']]))
+    np.save(RESULTS / ('Jy8_ge%s.npy' % SUFFIX), np.hstack([Jy8['r'], Jy8['b'], Jy8['d']]))
+    np.save(RESULTS / ('JA8_ge%s.npy' % SUFFIX), np.hstack([JA8['r'], JA8['b'], JA8['d']]))
     results['pe_baseline_gap'] = dict(y=float(np.abs(y0).max()), A=float(np.abs(A0 - ss['A']).max()))
 
 
