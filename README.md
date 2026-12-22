@@ -258,7 +258,7 @@ In the model every change of earnings state moves income by a third or more, so 
 
 The income process of the reference model is calibrated on individual earnings in the United States, while the question of the survey concerns the net income of the household, and the comparison of levels reflects this difference as well. The stated probabilities are averages of individual answers, and half of the employed answer zero to the question on job loss. The second measure of job loss also counts the respondents who move to study, to the care of the household or to inability to work, which the question need not cover, and neither measure records a spell of unemployment that begins and ends between two waves. The question on income does not state the base of the change. The figures above read it as income in 12 months relative to current income. If it is read as the income of the next 12 months relative to that of the last 12, the changes of earnings state that occurred during the last year already place 26 percent of the households of the model beyond 8 percent, against the 21 percent stated in the survey, and no change of the transition probabilities reconciles the two.
 
-The comparison is computed by `make results_survey.json` from the tables `survey_microdata.csv` and `survey_labour.csv` described in Section 9, on the eleven countries, from wave 31 and without wave 40, in which the probabilities assigned to the intervals of income growth are at odds with the point forecasts of the same respondents.
+The comparison is computed by `make results/results_survey.json` from the tables `survey_microdata.csv` and `survey_labour.csv` described in Section 9, on the eleven countries, from wave 31 and without wave 40, in which the probabilities assigned to the intervals of income growth are at odds with the point forecasts of the same respondents.
 
 ## 8. Limits
 
@@ -273,24 +273,33 @@ The comparison is computed by `make results_survey.json` from the tables `survey
 
 ## 9. Code
 
+| Location | Content |
+|---|---|
+| `src/` | modules of the model and of the method, reading of the data and style of the figures |
+| `scripts/` | experiments, collection of the data, descriptive statistics and figures |
+| `results/` | results of the experiments, one JSON file for each run |
+| `data/` | public data and tables computed from the microdata of the survey |
+| `figures/`, `docs/` | figures, and notes on the two-state example |
+| `exercises/` | three exercises on the income process, each with its own code, outputs and README |
+
 ### Reproducing the results
 
 ```
 pip install -r requirements.txt
 make
-python3 run_channels.py --closure hank
-python3 run_channels.py --closure hank --expectations
-HANK_CALIBRATION=liquid python3 run_channels.py --closure hank --expectations --groups income --sigma 0.2,0.3,0.9
-HANK_CALIBRATION=liquid python3 run_channels.py --closure hank --expectations --groups income --sigma 0.2,0.3,0.9 --aggregate
-HANK_CALIBRATION=liquid python3 run_channels.py --closure hank --expectations --groups income --sigma 0.2,0.3,0.9 --aggregate --households 80000
+python3 scripts/run_channels.py --closure hank
+python3 scripts/run_channels.py --closure hank --expectations
+HANK_CALIBRATION=liquid python3 scripts/run_channels.py --closure hank --expectations --groups income --sigma 0.2,0.3,0.9
+HANK_CALIBRATION=liquid python3 scripts/run_channels.py --closure hank --expectations --groups income --sigma 0.2,0.3,0.9 --aggregate
+HANK_CALIBRATION=liquid python3 scripts/run_channels.py --closure hank --expectations --groups income --sigma 0.2,0.3,0.9 --aggregate --households 80000
 ```
 
-`make` runs the household block in isolation, the version with bond-market clearing and the HANK model in the two-state example, and takes a few minutes. The parameterisation is selected by the environment variable `HANK_CALIBRATION`, for instance `HANK_CALIBRATION=liquid python3 run_ge.py --closure hank`. The first two rows of the table of Section 6 are produced by `run_ge.py --closure hank`, the last three by `run_channels.py --closure hank`, with the options shown above for the expectations, with `--aggregate` to leave out the consumption of the poorer half and with `--households` to set $`N`$. The same script prints the error of the linear approximation for each block of responses.
+`make` runs the household block in isolation, the version with bond-market clearing and the HANK model in the two-state example, and takes a few minutes. The parameterisation is selected by the environment variable `HANK_CALIBRATION`, for instance `HANK_CALIBRATION=liquid python3 scripts/run_ge.py --closure hank`. The first two rows of the table of Section 6 are produced by `run_ge.py --closure hank`, the last three by `run_channels.py --closure hank`, with the options shown above for the expectations, with `--aggregate` to leave out the consumption of the poorer half and with `--households` to set $`N`$. The same script prints the error of the linear approximation for each block of responses.
 
 ### Data
 
 ```
-python3 run_data.py --fetch
+python3 scripts/run_data.py --fetch
 ```
 
 `run_data.py` collects the public data for the application of Section 7, writes them as tables in `data/` and prints descriptive checks on the shocks, on the calendar of the survey and on its published statistics. No response to a monetary policy shock is estimated at this stage. The files obtained from the ECB and from Eurostat are stored outside the repository, in the folder named by the environment variable `HANK_DATA` (by default `HANK_data` in the home directory), and `data/manifest.csv` records the address, the date of retrieval and the SHA-256 digest of each. Without options the script compares the stored files with the manifest and rebuilds the tables. With `--fetch` it first downloads the files that are missing, and with `--update` it downloads all of them again and reports how many rows of each table the new releases have added or revised.
@@ -300,7 +309,7 @@ python3 run_data.py --fetch
 | `events.csv` | The monetary policy meetings of the Governing Council from January 1999 to June 2026. For each meeting, the change of the overnight index swap rates with maturities from 1 month to 2 years and of the 2-year German yield, in basis points, and of the Euro Stoxx 50 index, in percent, from before the press release to after the press conference, together with the quarter, the survey wave in progress and the next wave to start. Columns ending in `_pr` and `_pc` refer to the press release and to the press conference alone, and those ending in `_2019` to the earlier database. | Altavilla, Gürkaynak, Kind and Laeven (2026), Altavilla, Brugnolini, Gürkaynak, Motto and Ragusa (2019) |
 | `quarterly.csv` | Consumption of households and of the non-profit institutions serving them and GDP, for the euro area with 20 members, seasonally and calendar adjusted, in volume and at current prices, the harmonised index of consumer prices with and without seasonal adjustment, the 3-month Euribor, the overnight rate (EONIA until the third quarter of 2019, the euro short-term rate plus 8.5 basis points afterwards) and the sum of the changes of `events.csv` over the meetings of each quarter. | Eurostat, ECB |
 | `survey_aggregate.csv` | Published statistics of the Consumer Expectations Survey by month and by income quintile, for the six countries surveyed since 2020, until December 2023, and for the eleven countries surveyed since 2022. They cover the expected growth of household net income, expected inflation, and the expected and past growth of household spending. | ECB Data Portal |
-| `survey_microdata.csv` | Statistics computed from the microdata of the survey by wave and by group of respondents, for the six countries in all waves and for the eleven countries from wave 28. The groups are the income quintiles (`q1` to `q5`) and the two answers to the question on liquidity, `l0` for the respondents who could not meet an unexpected payment equal to one month of household income and `l1` for those who could, and `share` is the weighted share of each group. The mean expected growth of household net income is computed as the ECB does, with the responses limited to the 2nd and 98th weighted percentiles of each country and wave. After rounding it coincides with the published mean in every cell for the eleven countries, and for the six countries in every cell outside January to May 2023, the months for which the ECB later corrected the weights of the Netherlands. The table also reports the share of point forecasts equal to zero, the number of probability distributions that sum to 100, the share of these placed on a single interval, and the average probability of eight intervals of income growth common to the questionnaires before and after July 2022, from a rise of 8 percent or more (`up_8`) to a fall of 8 percent or more (`down_8`). | Microdata of the survey, release of 23 October 2026 |
+| `survey_microdata.csv` | Statistics computed from the microdata of the survey by wave and by group of respondents, for the six countries in all waves and for the eleven countries from wave 28. The groups are the income quintiles (`q1` to `q5`) and the two answers to the question on liquidity, `l0` for the respondents who could not meet an unexpected payment equal to one month of household income and `l1` for those who could, and `share` is the weighted share of each group. The mean expected growth of household net income is computed as the ECB does, with the responses limited to the 2nd and 98th weighted percentiles of each country and wave. After rounding it coincides with the published mean in every cell for the eleven countries, and for the six countries in every cell outside January to May 2023, the months for which the ECB later corrected the weights of the Netherlands. The table also reports the share of point forecasts equal to zero, the number of probability distributions that sum to 100, the share of these placed on a single interval, and the average probability of eight intervals of income growth common to the questionnaires before and after July 2022, from a rise of 8 percent or more (`up_8`) to a fall of 8 percent or more (`down_8`). The interval columns of wave 40 are those of the files and are not reliable, because in that wave the intervals were shown in the wrong order, as the ECB confirmed on 18 December 2026. | Microdata of the survey, release of 23 October 2026 |
 | `survey_labour.csv` | Employment and unemployment in the survey by wave and by the same groups and areas. The monthly files report the employment status of respondents from wave 32, in two months out of three, and the quarterly files report it in the remaining month, in the files used here from wave 13, together with the probability that the employed assign to losing their job within 3 months (`loss_stated`) and that the unemployed assign to finding one (`finding_stated`). For each wave the table gives the number of employed and unemployed respondents, the weighted share of the unemployed among them, the average stated probabilities, and the weighted shares of the employed who are unemployed one wave later (`loss_1`), three waves later (`loss_3`) or in at least one of the three following waves (`loss_within_3`), of the employed who in at least one of the three following waves are unemployed or out of the labour force without being retired (`exit_within_3`, computed on the respondents of `loss_within_3`), and of the unemployed who are employed one or three waves later (`finding_1`, `finding_3`) or in at least one of the three following waves (`finding_within_3`). The columns ending in `_seen` count the respondents observed again, on whom each share is computed. | Microdata of the survey, monthly and quarterly files, release of 23 October 2026 |
 | `waves.csv` | First and last day of the survey waves from 4 to 81. The end of wave 24, printed in the guide as 5 January 2021, is entered as 5 January 2022. | Microdata guide of the survey, version 10 |
 
@@ -329,24 +338,38 @@ The microdata are read from the folder `ces` under `HANK_DATA` when the monthly 
 
 ### Files
 
-| File | Content |
+| Module in `src/` | Content |
 |---|---|
 | `model.py` | household problem, steady state, wealth groups, alternative transition probabilities, perfect-foresight paths, expected income by group, probabilities stated by the households of each liquidity group |
 | `closure.py` | equilibrium with bond-market clearing, HANK equilibrium, linearised equilibrium systems |
 | `entropic.py` | quadratic problem of Section 4, division of the minimised objective, detection error probability, precision requirement |
 | `channels.py` | the two types of change and their experiments |
 | `exact.py` | exact distance, at given decisions of households and with re-optimisation |
+| `data.py` | download of the public data, comparison with the manifest, tables of `data/` |
+| `plotstyle.py` | common style of the figures |
+
+| Script in `scripts/` | Content |
+|---|---|
 | `run_all.py`, `run_micro.py` | experiments on the household block in isolation, with aggregate consumption and with the consumption of the poorer half |
 | `run_ge.py` | experiments with one type of change, with bond-market clearing or in the HANK model (`--closure hank`) |
 | `run_channels.py` | experiments with two types of change |
 | `run_exact.py`, `run_exact_reopt.py` | comparison between exact and approximate distance |
-| `economics.py`, `figures.py`, `plotstyle.py` | descriptive statistics and figures of the two-state example, and with `--survey` the comparison in levels between the reference model and the survey and the responses of the probabilities stated in the model |
-| `data.py` | download of the public data, comparison with the manifest, tables of `data/` |
+| `economics.py`, `figures.py` | descriptive statistics and figures of the two-state example, and with `--survey` the comparison in levels between the reference model and the survey and the responses of the probabilities stated in the model |
 | `run_data.py` | collection of the data and descriptive checks |
+
+### Exercises on the income process
+
+Three exercises ask which information on household income supports the conclusions of the model on the distribution of consumption responses. They use the model of commit 7b00012, and each has its own README with results, files, commands and limits.
+
+| Folder in `exercises/` | Content |
+|---|---|
+| `counterexample/` | an alternative model with the same aggregate consumption, average income by wealth group and 16 probabilities of a rise and of a fall of income as the reference, in which the ranking of the consumption responses of the two groups is reversed |
+| `annual_income/` | the distance of the alternatives in which the two groups respond equally, when the risk of a fall of annual income is restricted in one income band |
+| `survey/` | probabilities of a fall of income by liquidity and initial income, and their relation with aggregate labour income, in the Spanish Encuesta de Condiciones de Vida, and stated probabilities by the same cells in the ECB Consumer Expectations Survey |
 
 ### Earlier versions kept in the code
 
-Two simpler versions of the economy preceded the HANK model and remain available. One solves the household problem at a given path of the real rate, without market clearing, and the other lets the real rate clear the bond market with exogenous income. In both, household income is the earnings state itself, so that a change of the income process also changes aggregate income. With aggregate consumption and the consumption of the poorer half, the version without market clearing recovers the source with 1, 2 and 4 wealth groups, and the version with bond-market clearing with 1 and 4 groups. `docs/nota_codice.pdf` describes the former in Italian.
+Two simpler versions of the economy preceded the HANK model and remain available. One solves the household problem at a given path of the real rate, without market clearing, and the other lets the real rate clear the bond market with exogenous income. In both, household income is the earnings state itself, so that a change of the income process also changes aggregate income. With aggregate consumption and the consumption of the poorer half, the version without market clearing recovers the source with 1, 2 and 4 wealth groups, and the version with bond-market clearing with 1 and 4 groups. `docs/code_note.pdf` describes the former, and `docs/numerical_appendix.pdf` is an earlier numerical appendix on the same version.
 
 ## References
 
